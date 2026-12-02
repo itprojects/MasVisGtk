@@ -1,5 +1,5 @@
 /*
-Copyright 2025 ITProjects
+Copyright 2025-2026 ITProjects
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -19,17 +19,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <JuceHeader.h>
 
-class TableModel : public juce::TableListBoxModel
+class APTableModel : public juce::TableListBoxModel
 {
 public:
-    TableModel()
+    APTableModel()
     {
     }
 
     int getNumRows() override
     {
         if (table_init_done)
-           return (int) data->size();
+            return (int)data->size();
         else
             return 0;
     }
@@ -51,7 +51,7 @@ public:
             //label column font colours
             g.setColour(juce::Colours::bisque);
             g.drawText(
-                juce::String("Diff ") + juce::String(rowNumber + 1),
+                juce::String::formatted("#%d", rowNumber + 1),
                 2, 0, width - 4, height,
                 juce::Justification::centred
             );

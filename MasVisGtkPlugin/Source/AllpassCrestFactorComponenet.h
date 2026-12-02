@@ -1,5 +1,5 @@
 /*
-Copyright 2025 ITProjects
+Copyright 2025-2026 ITProjects
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ public:
         allpass_crest_factor_paths = &allpass_crest_factor_paths_;
         cf_lines = &cf_lines_;
 
-        setSize(356, 315);
+        setSize(356+10, 315);
     }
 
     void paint(juce::Graphics& g) override

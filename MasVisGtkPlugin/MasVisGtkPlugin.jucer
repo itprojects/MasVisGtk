@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <JUCERPROJECT id="HcF2vA" name="MasVisGtkPlugin" projectType="audioplug" useAppConfig="0"
-              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" version="2.1.0"
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" version="3.0.0"
               companyCopyright="ITProjects" companyName="ITProjects" companyWebsite="https://github.com/itprojects/MasVisGtk"
               pluginVST3Category="OnlyOfflineProcess" pluginVSTCategory="kPlugCategOfflineProcess"
-              cppLanguageStandard="20" pluginManufacturer="ITProjects" pluginName="MasVisGtkPlugin"
+              pluginManufacturer="ITProjects" pluginName="MasVisGtkPlugin"
               pluginDesc="Audio loudness analysis tool for your music. Histogram and Allpass Crest Factor."
               pluginAUExportPrefix="MasVisGtkPluginAU" pluginAUMainType="'auol'"
               pluginFormats="buildVST3">
@@ -12,23 +12,30 @@
     <GROUP id="{E39819A2-E9F1-7F4B-8C78-05B6F1B04EFB}" name="Source">
       <FILE id="fedK7x" name="AllpassCrestFactorComponenet.h" compile="0"
             resource="0" file="Source/AllpassCrestFactorComponenet.h"/>
-      <FILE id="Spcgsv" name="HistogramComponenet.h" compile="0" resource="0"
-            file="Source/HistogramComponenet.h"/>
-      <FILE id="AXfPBm" name="TableWindow.h" compile="0" resource="0" file="Source/TableWindow.h"/>
-      <FILE id="JKj5Cr" name="DynamicRangeByChannel.h" compile="0" resource="0"
-            file="Source/DynamicRangeByChannel.h"/>
+      <FILE id="U5M5tb" name="APTableComponent.h" compile="0" resource="0"
+            file="Source/APTableComponent.h"/>
+      <FILE id="elPmdY" name="APTableModel.h" compile="0" resource="0" file="Source/APTableModel.h"/>
+      <FILE id="RFU7dq" name="CenteredTableHeaderLookAndFeel.h" compile="0"
+            resource="0" file="Source/CenteredTableHeaderLookAndFeel.h"/>
       <FILE id="TxP87M" name="DynamicRangeChart.h" compile="0" resource="0"
             file="Source/DynamicRangeChart.h"/>
-      <FILE id="K6Dhc1" name="TableModel.h" compile="0" resource="0" file="Source/TableModel.h"/>
-      <FILE id="ZtPy5d" name="TableComponent.h" compile="0" resource="0"
-            file="Source/TableComponent.h"/>
+      <FILE id="Spcgsv" name="HistogramComponenet.h" compile="0" resource="0"
+            file="Source/HistogramComponenet.h"/>
+      <FILE id="WTdoT7" name="PluginEditor.cpp" compile="1" resource="0"
+            file="Source/PluginEditor.cpp"/>
+      <FILE id="oHcfUt" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
       <FILE id="TC57Si" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
       <FILE id="KkxUGi" name="PluginProcessor.h" compile="0" resource="0"
             file="Source/PluginProcessor.h"/>
-      <FILE id="WTdoT7" name="PluginEditor.cpp" compile="1" resource="0"
-            file="Source/PluginEditor.cpp"/>
-      <FILE id="oHcfUt" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="OAK9GI" name="StatsTableComponent.h" compile="0" resource="0"
+            file="Source/StatsTableComponent.h"/>
+      <FILE id="DI7rMr" name="StatsTableModel.h" compile="0" resource="0"
+            file="Source/StatsTableModel.h"/>
+      <FILE id="BiFUBD" name="TextResultsTableWindow.h" compile="0" resource="0"
+            file="Source/TextResultsTableWindow.h"/>
+      <FILE id="TS9rvu" name="TooltipWindowLookAndFeel.h" compile="0" resource="0"
+            file="Source/TooltipWindowLookAndFeel.h"/>
     </GROUP>
   </MAINGROUP>
   <MODULES>
@@ -38,9 +45,12 @@
     <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
             useGlobalPath="1"/>
     <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
     <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
@@ -59,6 +69,7 @@
         <MODULEPATH id="juce_audio_formats" path="../../juce"/>
         <MODULEPATH id="juce_audio_plugin_client" path="../../juce"/>
         <MODULEPATH id="juce_audio_processors" path="../../juce"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="../../juce"/>
         <MODULEPATH id="juce_audio_utils" path="../../juce"/>
         <MODULEPATH id="juce_core" path="../../juce"/>
         <MODULEPATH id="juce_data_structures" path="../../juce"/>
@@ -66,6 +77,7 @@
         <MODULEPATH id="juce_graphics" path="../../juce"/>
         <MODULEPATH id="juce_gui_basics" path="../../juce"/>
         <MODULEPATH id="juce_gui_extra" path="../../juce"/>
+        <MODULEPATH id="juce_dsp" path="../JUCE/modules"/>
       </MODULEPATHS>
     </VS2022>
   </EXPORTFORMATS>

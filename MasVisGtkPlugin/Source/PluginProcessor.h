@@ -1,5 +1,5 @@
 /*
-Copyright 2024 ITProjects
+Copyright 2024-2026 ITProjects
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -58,14 +58,18 @@ public:
     void prepare_params();
     float db(float a, float b);
     float rms(float mean, int total_samples);
-    void set_ap_freqs(int index);
+    void set_ap_freqs();
+    //void set_g_weightings(int channels);
+    void find_true_peaks(juce::dsp::AudioBlock<float>& block);
+    void set_kfilter_coeffs();
+    void calculate_integrated_loudness();
 
     //std::ofstream log_file;//debug logging
 
     bool is_plugin_enabled = true;
 
     bool do_init = false;//controls resets
-    
+
     bool ready_to_paint = true;//optimal painting
 
     bool invert_cf_plot = false;//shows vertically flipped plot
@@ -87,21 +91,16 @@ public:
     //allpass crest factor analysis parameters
     std::vector<std::vector<float>> ap_ba;
 
-    int crest_plot_type_choice = 1;//default = 1
+    int plot_which_bands = 2;//default is 10 ISO 266 BANDS
 
-    size_t len_ap_freq = 7;//size of ap_freq, default = 7
-    std::vector<float> ap_freqs = { 20.0f, 60.0f, 200.0f, 600.0f, 2000.0f, 6000.0f, 20000.0f };
-
-    //log10 locations by default
-    std::vector<float> ap_freq_px_locations =
-    {
-        35.000f, 82.712f, 135.000f, 182.712f, 235.000f,
-        282.712f, 335.000f
-    };
+    size_t len_ap_freq = 0;
+    float *ap_freqs;
+    float *ap_freq_px_locations;
 
     //=========================================================================
 
-    //7 default frequencies
+    //7 default measured frequencies of MasVis
+
     float ap_freqs_default[7] = { 20.0f, 60.0f, 200.0f, 600.0f, 2000.0f, 6000.0f, 20000.0f };
 
     float ap_freq_px_locations_default[7] =
@@ -110,7 +109,7 @@ public:
         282.712f, 335.000f
     };
 
-    //10 ISO 266:1997(E)
+    //10 ISO 266:1997(E) frequencies
 
     float ap_freqs_10_octave[10] = { 31.62f, 63.10f, 125.89f, 251.19f, 501.19f, 1000.0f, 1995.3f, 3981.1f, 7943.3f, 15848.3f };
 
@@ -120,7 +119,7 @@ public:
         201.670f, 235.004f, 268.336f, 301.669f, 335.000f
     };
 
-    //31 octaves
+    //31 1/3 octave frequencies
 
     float ap_freqs_31_octave[31] =
     {
@@ -157,16 +156,17 @@ public:
     //float px_scaled_value_log10 = px_min + (px_max - px_min) * ((log10(ap_freqs[j]) - log10_min) / (log10_max - log10_min));
     //=========================================================================
 
+    juce::String channel_layout_description = juce::String("channel layout?");
+
     int nc = 0;//number of channels in audio
     float fs = 0;//sample rate of audio
     int samples_per_block = 0;//samples per block from DAW
-    int total_samples = 0;//total samples
+    unsigned long total_samples = 0;//total samples
 
     //dynamic range measurements
-    std::vector<float> dr_measurements;
     float dr_measurements_avg = 0.0f;
-    juce::String dr_measurements_avg_text = juce::String("DR 00.0");
-    juce::String dr_measurements_channels_text = juce::String("No measurements");
+    std::vector<float> dr_measurements;
+    juce::String dr_measurements_avg_text{"DR ??.?"};
 
     //abs(peak) blocks, on every channel
     std::vector<std::vector<float>> dr_channel_block_peaks;
@@ -180,6 +180,48 @@ public:
 
     //channel rms block size, number of samples for 3 seconds
     int dr_blocks = 0;
+
+    //true peak maximums amplitudes
+    std::vector<float> true_peak_maximums;
+
+    // do not change buffer, apply over-sampling into own buffer
+    juce::AudioBuffer<float> true_peak_scratch_buffer;
+
+    //possibly clipped samples >= 1.0f
+    std::vector<size_t> clipped_samples;
+
+    //integrated loudness measurements
+    float final_integrated_loudness;
+    std::vector<std::vector<float>> integrated_loudness_measurements;
+    juce::String final_integrated_loudness_text{"I -??.? LUFS"};
+
+    //=========================================================================
+    //loudness parameters and variables
+    //g weightings for audio channels, see itu1770 standard
+    //std::vector<float> g;//note that LFE channel is ignored
+    std::vector<std::vector<double>> coeffs;//filtering for integrated loudness
+
+    int ns_gate = 0;//for integrated loudness
+    int ns_step = 0;//for integrated loudness
+    int steps = 0;//for integrated loudness
+    const float gamma_a = -70.0;
+    float l_kg_measured = 0.0f;//final integrated loudness measurement
+
+    using MultiChannelIIR = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
+
+    //works for mono, stereo, but multi-channel support (if implemented) must change this
+    juce::dsp::ProcessorChain<MultiChannelIIR, MultiChannelIIR> loudness_filter;
+
+    struct OVERLAPPING_RANGE_400MS {
+        short n = 0;//samples in bin, not by channel
+        unsigned long start;
+        unsigned long end;
+        std::vector<float> sq_sum_filtered_samples;
+    };
+    std::vector<OVERLAPPING_RANGE_400MS> overlapping_regions;//square sum bins, becomes z-array later
+
+    juce::AudioBuffer<float> loudness_temporary_buffer;
+    //=========================================================================
 
     //samples processed in blocs, requiring cached variables
     std::vector<std::vector<int>> current_samples;
@@ -199,7 +241,7 @@ public:
     //allpass crest factors per channel and frequency
     std::vector<std::vector<float>> ap_crest;
 
-    std::vector<std::vector<juce::String>> ap_crest_strings;//holds
+    std::vector<std::vector<juce::String>> ap_crest_strings;
 
     //channel total peak, rms, crest factor
     std::vector<std::vector<float>> total_peak_rms_cf;
@@ -210,11 +252,14 @@ public:
     //graphical overall dashed allpass crest factor lines
     std::vector<juce::Line<float>> cf_lines;
 
-    //holds differences between crest factor lines
-    std::vector<std::vector<juce::String>> table_crest_factor_params;
+    //holds differences between crest factor lines (--, -) as text values
+    std::vector<std::vector<juce::String>> table_crest_factor_params_strings;
+
+    //holds audio stats as text values
+    std::vector<std::vector<juce::String>> table_stats_params_strings;
 
 private:
-    const float pi = (float) 3.141592653589793;
+    std::unique_ptr<juce::dsp::Oversampling<float>> oversampling_processor;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MasVisGtkPluginAudioProcessor)
 };

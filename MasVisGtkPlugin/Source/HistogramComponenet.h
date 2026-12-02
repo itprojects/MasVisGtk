@@ -1,5 +1,5 @@
 /*
-Copyright 2025 ITProjects
+Copyright 2025-2026 ITProjects
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ public:
         g.drawText("-50", 150, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("0", 301, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("+50", 450, 295, 30, 20, juce::Justification::centredBottom, false);
-        g.drawText("+100", 570, 295, 30, 20, juce::Justification::bottomRight, false);
+        g.drawText("+100", 565, 295, 30, 20, juce::Justification::bottomRight, false);
 
         //plot audio channels' histograms (as lines)
         int colour_index = 0;
