@@ -50,9 +50,13 @@ public:
         g.setColour(main_text_colour);
         g.setFont(juce::FontOptions(12.0f));
         g.drawText("-100", 0, 295, 30, 20, juce::Justification::bottomLeft, false);
+        g.drawText("-75", 75, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("-50", 150, 295, 30, 20, juce::Justification::centredBottom, false);
+        g.drawText("-25", 225, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("0", 301, 295, 30, 20, juce::Justification::centredBottom, false);
+        g.drawText("+25", 376, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("+50", 450, 295, 30, 20, juce::Justification::centredBottom, false);
+        g.drawText("+75", 508, 295, 30, 20, juce::Justification::centredBottom, false);
         g.drawText("+100", 565, 295, 30, 20, juce::Justification::bottomRight, false);
 
         //plot audio channels' histograms (as lines)
