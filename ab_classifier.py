@@ -3,7 +3,7 @@
 '''
 AB Classifier compares two audio files.
 
-Version 2.0
+Version 3.0
 
 Copyright 2025-2026 ITProjects
 
@@ -25,6 +25,8 @@ Usage:
 python ab_classifier.py
 
 python ab_classifier.py --theme dark
+
+python ab_classifier.py '/path/to/my/file1.wav' '/path/to/my/file2.wav'
 
 follow, light, dark
 
@@ -616,6 +618,37 @@ class ABClassifierWindow(Adw.ApplicationWindow):
         else:
             self.popover_track_b.popup()
 
+    def on_set_file_from_args(self, a_or_b):
+        try:
+            file = None
+            if a_or_b:
+                file = Gio.File.new_for_path(sys.argv[1])
+            else:
+                file = Gio.File.new_for_path(sys.argv[2])
+
+            info = file.query_info('standard::content-type,standard::size', Gio.FileQueryInfoFlags.NONE, None)
+            mimetype = info.get_content_type()
+
+            if info.get_attribute_uint64('standard::size') < 1:
+                raise ValueError(f'File size is 0.\n\n{file.get_path()}')
+
+            if (mimetype is None) or (not mimetype.lower().startswith('audio/')):
+                raise ValueError(f'File type is not supported.\n\nType: {mimetype}')
+
+            if a_or_b:
+                self.app.track_a_path = file.get_path()
+            else:
+                self.app.track_b_path = file.get_path()
+
+            self.spinning_dialog(a_or_b)
+        except GLib.GError:
+            pass # Ignore cancel: 'gtk-dialog-error-quark: Dismissed by user'
+        except Exception as e:
+            error = 'Error'
+            str_e = str(e)
+            print(f'{error}: {str_e.replace('\n', ' ')}')
+            self.on_error_dialog(error, str_e)
+
     def on_set_file_dialog(self, btn, a_or_b):
         dialog = Gtk.FileDialog()
         dialog.set_modal(True)
@@ -694,19 +727,19 @@ class ABClassifierWindow(Adw.ApplicationWindow):
         if a_or_b:
             self.label_popover_track_a_path.set_text(self.app.track_a_path)
             self.label_popover_track_a_path.set_visible(True)
-            result_text = f'Target Loudness: {self.adjustment_level_lufs.get_value()} LUFS\n'
-            result_text += f' Track Loudness: {self.app.track_a_l_kg} LUFS\n'
-            result_text += f'    Replay Gain: {self.app.track_a_gain_to_be_added} dB\n'
-            result_text += f'      True Peak: {self.app.track_a_true_peak} dBTP'
+            result_text = f'Measured Loudness: {self.app.track_a_l_kg} LUFS\n'
+            result_text += f'  Target Loudness: {self.adjustment_level_lufs.get_value()} LUFS\n'
+            result_text += f'      Replay Gain: {self.app.track_a_gain_to_be_added} dB\n'
+            result_text += f'        True Peak: {self.app.track_a_true_peak} dBTP'
             self.label_popover_track_a.set_text(result_text)
             self.img_left_track_status.set_visible(True)
         else:
             self.label_popover_track_b_path.set_text(self.app.track_b_path)
             self.label_popover_track_b_path.set_visible(True)
-            result_text = f'Target Loudness: {self.adjustment_level_lufs.get_value()} LUFS\n'
-            result_text += f' Track Loudness: {self.app.track_b_l_kg} LUFS\n'
-            result_text += f'    Replay Gain: {self.app.track_b_gain_to_be_added} dB\n'
-            result_text += f'      True Peak: {self.app.track_b_true_peak} dBTP'
+            result_text = f'Measured Loudness: {self.app.track_b_l_kg} LUFS\n'
+            result_text += f'  Target Loudness: {self.adjustment_level_lufs.get_value()} LUFS\n'
+            result_text += f'      Replay Gain: {self.app.track_b_gain_to_be_added} dB\n'
+            result_text += f'        True Peak: {self.app.track_b_true_peak} dBTP'
             self.label_popover_track_b.set_text(result_text)
             self.img_right_track_status.set_visible(True)
 
@@ -1215,6 +1248,8 @@ class ABClassifier(Adw.Application):
 
     playback_duration = 0 # the longer track A or B duration
 
+    starting_track_paths = False
+
     track_a_path = None
     track_a_gain_to_be_added = 0.0
     track_a_l_kg = 0.0 # loudness
@@ -1474,6 +1509,12 @@ class ABClassifier(Adw.Application):
                 f'The application cannot process audio, due to broken GStreamer pipeline.\n\n{self.player_pipeline.broken_pipeline}'
             )
 
+        # Parse any user-selected initial comparison files.
+        if self.starting_track_paths:
+            self.win.on_set_file_from_args(True) # track A path
+            self.win.on_set_file_from_args(False) # track B path
+            self.starting_track_paths = False
+
     def do_command_line(self, command_line):
         options = command_line.get_options_dict()
         options = options.end().unpack()
@@ -1489,6 +1530,13 @@ class ABClassifier(Adw.Application):
                     self.radio_action_style.set_state(GLib.Variant.new_string('dark'))
                 case _:
                     pass
+
+        # No options, but check for two file paths.
+        # In case of two file quick comparison request.
+        if len(options) == 0 and len(sys.argv) > 1:
+            if Gio.File.new_for_path(sys.argv[1]).query_exists(None) and \
+                Gio.File.new_for_path(sys.argv[2]).query_exists(None):
+                self.starting_track_paths = True
 
         self.activate() # Activate/create window, once.
 

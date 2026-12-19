@@ -24,5 +24,13 @@ AB Classifier is under GPL2 license.
 
 or
 
+to specify light/dark theme
+
 `python ab_classifier.py --theme dark`
+
+or
+
+for direct file comparison from console, or when **AB Classifier** is used as a file manager script (i.e. placed in /home/<USERNAME>/.local/share/nautilus/scripts/) with right-click context menu
+
+`python ab_classifier.py '/path/to/my/file1.wav' '/path/to/my/file2.wav'`
 
